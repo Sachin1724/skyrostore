@@ -13,6 +13,7 @@ import { QuickViewModal } from "@/components/catalog/quick-view-modal";
 import { CompareDrawer } from "@/components/catalog/compare-drawer";
 import { AnalyticsTracker } from "@/components/analytics/tracker";
 import { AdScripts } from "@/components/analytics/ad-scripts";
+import { ServiceWorkerRegister } from "@/components/pwa/sw-register";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
@@ -45,6 +46,7 @@ export default function RootLayout({
         <QuickViewModal />
         <CompareDrawer />
         <AdScripts />
+        <ServiceWorkerRegister />
         <Suspense fallback={null}>
           <AnalyticsTracker />
         </Suspense>
