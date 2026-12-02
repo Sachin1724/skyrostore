@@ -33,8 +33,8 @@ export default defineMiddlewares({
   routes: [
     // Abuse limits per IP. Sign-in is the brute-force target; the public
     // collectors and Razorpay callbacks are the flood targets.
-    { matcher: "/auth/customer/*", method: ["POST"], middlewares: [rateLimit("auth-customer", 20, 300)] },
-    { matcher: "/auth/user/*", method: ["POST"], middlewares: [rateLimit("auth-admin", 10, 300)] },
+    { matcher: "/auth/customer/*", method: ["POST"], middlewares: [rateLimit("auth-customer", 20, 300, true)] },
+    { matcher: "/auth/user/*", method: ["POST"], middlewares: [rateLimit("auth-admin", 10, 300, true)] },
     { matcher: "/store/analytics/*", method: ["POST"], middlewares: [rateLimit("analytics", 120, 60)] },
     { matcher: "/store/razorpay/confirm", method: ["POST"], middlewares: [rateLimit("rzp-confirm", 20, 300)] },
     { matcher: "/razorpay/shipping-info", method: ["POST"], middlewares: [rateLimit("rzp-shipping", 120, 60)] },
@@ -48,6 +48,9 @@ export default defineMiddlewares({
     { matcher: "/admin/payments/:id/refund", method: ["POST"], middlewares: [requireOwner] },
     { matcher: "/admin/stores/*", method: ["POST", "DELETE"], middlewares: [requireOwner] },
     { matcher: "/admin/promotions*", method: ["POST", "DELETE"], middlewares: [requireOwner] },
+    // Catalogue money: deleting a product and changing a variant's price are owner-only.
+    { matcher: "/admin/products/:id", method: ["DELETE"], middlewares: [requireOwner] },
+    { matcher: "/admin/products/:id/variants/*", method: ["POST", "DELETE"], middlewares: [requireOwner] },
     { matcher: "/admin/users*", method: ["POST", "DELETE"], middlewares: [requireOwner] },
     { matcher: "/admin/invites*", method: ["POST", "DELETE"], middlewares: [requireOwner] },
     { matcher: "/store/customers", method: ["POST"], middlewares: [rateLimit("customer-create", 10, 3600)] },

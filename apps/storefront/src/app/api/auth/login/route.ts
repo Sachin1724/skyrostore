@@ -5,7 +5,7 @@ const BASE = process.env.NEXT_PUBLIC_MEDUSA_URL || "http://localhost:9000";
 const PK = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY || "";
 
 export async function POST(request: NextRequest) {
-  const { email, password } = await request.json();
+  const { email, password } = await request.json().catch(() => ({}));
 
   if (!email || !password) {
     return NextResponse.json(

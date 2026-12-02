@@ -112,7 +112,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   )`).catch(() => {});
 
   // Idempotency: check if we've processed this event
-  const eventId = (req.headers["x-razorpay-event-id"] as string | undefined) || (req.body as any)?.event_id || `${event.event}_${Date.now()}`;
+  const eventId = (req.headers["x-razorpay-event-id"] as string | undefined) || (req.body as any)?.event_id;
+  // Without an id the event cannot be deduplicated; Razorpay always sends one, so a signed event without it is malformed.
+  if (!eventId) return res.status(400).json({ error: "Missing event id" });
   const existing = await db("razorpay_webhook_log")
     .where({ event_id: eventId })
     .first()
@@ -131,7 +133,11 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     payload: JSON.stringify(req.body),
     processed: false,
     created_at: new Date(),
-  }).catch(() => {});
+  }).catch((err: unknown) => {
+    // A broken log table silently disables idempotency, so make it loud.
+    Sentry.captureException(err);
+    console.error("razorpay_webhook_log insert failed:", err instanceof Error ? err.message : err);
+  });
 
   try {
     switch (event.event) {

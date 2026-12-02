@@ -16,3 +16,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm exec vitest run --config vitest.ci.config.ts
+      # Informational until the Medusa and Firebase transitive advisories are cleared upstream; then drop continue-on-error.
+      - run: pnpm audit --prod --audit-level high
+        continue-on-error: true

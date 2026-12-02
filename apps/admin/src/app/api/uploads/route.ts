@@ -12,6 +12,17 @@ const MAX_BYTES: Record<string, number> = {
   "application/pdf": 20 * 1024 * 1024,
 };
 
+/** The browser-declared type is a claim; the first bytes are the evidence. */
+async function matchesType(file: File): Promise<boolean> {
+  const b = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const at = (i: number, s: string) => [...s].every((c, k) => b[i + k] === c.charCodeAt(0));
+  if (file.type === "image/png") return b[0] === 0x89 && at(1, "PNG");
+  if (file.type === "image/jpeg") return b[0] === 0xff && b[1] === 0xd8;
+  if (file.type === "image/webp") return at(0, "RIFF") && at(8, "WEBP");
+  if (file.type === "application/pdf") return at(0, "%PDF");
+  return false;
+}
+
 /** Forwards product images to Medusa's file module and returns their public URLs. */
 export async function POST(request: NextRequest) {
   const token = (await cookies()).get("admin_token")?.value;
@@ -28,6 +39,9 @@ export async function POST(request: NextRequest) {
     const max = MAX_BYTES[file.type];
     if (!max) {
       return NextResponse.json({ error: `${file.name}: only PNG, JPEG, WebP images or PDF documents are allowed` }, { status: 400 });
+    }
+    if (!(await matchesType(file))) {
+      return NextResponse.json({ error: `${file.name}: the file content does not match its type` }, { status: 400 });
     }
     if (file.size > max) {
       return NextResponse.json({ error: `${file.name}: larger than ${max / 1024 / 1024} MB` }, { status: 400 });
