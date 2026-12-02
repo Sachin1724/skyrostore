@@ -3,6 +3,7 @@
  * BILLER_SERVICE_KEY bypasses row-level security: it must stay in the server environment, never in a
  * NEXT_PUBLIC_ variable and never sent to the browser. Every caller checks `ownerOnly()` first.
  */
+import { normalizeRole } from "@/lib/permissions";
 import { adminCall } from "@/lib/medusa-admin";
 
 const URL_ = (process.env.BILLER_SUPABASE_URL || "").replace(/\/+$/, "");
@@ -30,7 +31,9 @@ export const isUuid = (v: string) => UUID.test(v);
 export async function ownerOnly(): Promise<"ok" | "unauthenticated" | "forbidden"> {
   const res = await adminCall("GET", "/admin/users/me?fields=id,metadata");
   if (!res.ok) return "unauthenticated";
-  return res.data?.user?.metadata?.role === "staff" ? "forbidden" : "ok";
+  // Only an owner, and only an account that is switched on: every other role (including ones added later) is refused
+  const meta = res.data?.user?.metadata;
+  return normalizeRole(meta?.role) === "owner" && meta?.disabled !== true ? "ok" : "forbidden";
 }
 
 async function rest<T>(path: string, init: RequestInit = {}): Promise<T> {

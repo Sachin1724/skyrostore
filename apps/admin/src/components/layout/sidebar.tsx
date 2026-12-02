@@ -26,7 +26,9 @@ import {
   X,
 } from "lucide-react";
 
-type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; countKey?: keyof NavCounts; ownerOnly?: boolean };
+import { can, type Permission, type Role } from "@/lib/permissions";
+
+type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; countKey?: keyof NavCounts; permission?: Permission };
 export type NavCounts = { ordersAwaiting: number; bulkSubmitted: number; moderationPending: number; returnsPending: number; terminalsPending: number };
 
 const GROUPS: { label: string; items: NavItem[] }[] = [
@@ -34,40 +36,40 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     label: "Operations",
     items: [
       { href: "/", label: "Dashboard", icon: LayoutDashboard },
-      { href: "/orders", label: "Orders", icon: ShoppingCart, countKey: "ordersAwaiting" },
-      { href: "/shipments", label: "Shipments", icon: Truck },
-      { href: "/bulk-orders", label: "Quotations", icon: FileText, countKey: "bulkSubmitted" },
-      { href: "/returns", label: "Returns", icon: Undo2, countKey: "returnsPending" },
-      { href: "/support", label: "Support", icon: MessageSquare },
+      { href: "/orders", label: "Orders", icon: ShoppingCart, permission: "orders.read", countKey: "ordersAwaiting" },
+      { href: "/shipments", label: "Shipments", icon: Truck, permission: "orders.read" },
+      { href: "/bulk-orders", label: "Quotations", icon: FileText, permission: "orders.read", countKey: "bulkSubmitted" },
+      { href: "/returns", label: "Returns", icon: Undo2, permission: "returns.manage", countKey: "returnsPending" },
+      { href: "/support", label: "Support", icon: MessageSquare, permission: "support.manage" },
     ],
   },
   {
     label: "Catalog",
     items: [
-      { href: "/products", label: "Products", icon: Package },
-      { href: "/categories", label: "Categories", icon: FolderTree },
-      { href: "/brands", label: "Brands", icon: Tag },
-      { href: "/inventory", label: "Inventory", icon: Warehouse },
-      { href: "/media", label: "Media", icon: Images },
+      { href: "/products", label: "Products", icon: Package, permission: "products.read" },
+      { href: "/categories", label: "Categories", icon: FolderTree, permission: "products.read" },
+      { href: "/brands", label: "Brands", icon: Tag, permission: "products.read" },
+      { href: "/inventory", label: "Inventory", icon: Warehouse, permission: "products.read" },
+      { href: "/media", label: "Media", icon: Images, permission: "products.read" },
     ],
   },
   {
     label: "Merchandising",
     items: [
-      { href: "/content", label: "Homepage", icon: PenLine },
-      { href: "/promotions", label: "Promotions", icon: Percent, ownerOnly: true },
-      { href: "/moderation", label: "Reviews & questions", icon: ShieldCheck, countKey: "moderationPending" },
-      { href: "/analytics", label: "Analytics", icon: BarChart3 },
-      { href: "/customers", label: "Customers", icon: Users },
-      { href: "/subscribers", label: "Subscribers", icon: Mail },
+      { href: "/content", label: "Homepage", icon: PenLine, permission: "content.write" },
+      { href: "/promotions", label: "Promotions", icon: Percent, permission: "promotions.manage" },
+      { href: "/moderation", label: "Reviews & questions", icon: ShieldCheck, permission: "moderation.manage", countKey: "moderationPending" },
+      { href: "/analytics", label: "Analytics", icon: BarChart3, permission: "analytics.read" },
+      { href: "/customers", label: "Customers", icon: Users, permission: "customers.read" },
+      { href: "/subscribers", label: "Subscribers", icon: Mail, permission: "customers.read" },
     ],
   },
   {
     label: "System",
     items: [
-      { href: "/payments", label: "Payments", icon: CreditCard },
-      { href: "/terminals", label: "Billing terminals", icon: Monitor, countKey: "terminalsPending", ownerOnly: true },
-      { href: "/settings", label: "Settings", icon: Settings, ownerOnly: true },
+      { href: "/payments", label: "Payments", icon: CreditCard, permission: "payments.read" },
+      { href: "/terminals", label: "Billing terminals", icon: Monitor, countKey: "terminalsPending", permission: "terminals.manage" },
+      { href: "/settings", label: "Settings", icon: Settings, permission: "settings.manage" },
     ],
   },
 ];
@@ -81,7 +83,7 @@ function Badge({ count }: { count: number }) {
   );
 }
 
-export function AdminSidebar({ counts, role, open, onClose }: { counts: NavCounts; role: "owner" | "staff"; open: boolean; onClose: () => void }) {
+export function AdminSidebar({ counts, role, open, onClose }: { counts: NavCounts; role: Role; open: boolean; onClose: () => void }) {
   const pathname = usePathname();
 
   return (
@@ -102,7 +104,7 @@ export function AdminSidebar({ counts, role, open, onClose }: { counts: NavCount
         {GROUPS.map((group) => (
           <div key={group.label} className="mb-3">
             <p className="px-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400">{group.label}</p>
-            {group.items.filter((item) => role === "owner" || !item.ownerOnly).map((item) => {
+            {group.items.filter((item) => !item.permission || can(role, item.permission)).map((item) => {
               const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
               return (
                 <Link

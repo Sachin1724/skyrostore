@@ -1,3 +1,4 @@
+import { can } from "@/lib/permissions";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthToken, getOperatorRole } from "@/lib/auth";
@@ -48,7 +49,7 @@ export default async function OrderDetailPage({
         history={data.history}
         shipmozoConfigured={data.shipmozo_configured}
         suggestedWeightG={data.suggested_weight_g}
-        canRefund={(await getOperatorRole()) === "owner"}
+        canRefund={can(await getOperatorRole(), "orders.refund")}
       />
     </div>
   );

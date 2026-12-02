@@ -1,3 +1,4 @@
+import { can } from "@/lib/permissions";
 import { redirect } from "next/navigation";
 import { getAuthToken, getOperatorEmail, getOperatorRole } from "@/lib/auth";
 import { adminCall } from "@/lib/medusa-admin";
@@ -33,7 +34,7 @@ export default async function DashboardLayout({
 
   const [rawCounts, operatorEmail, role] = await Promise.all([getNavCounts(token), getOperatorEmail(), getOperatorRole()]);
   // The pending-terminal count is for owners only
-  const counts = { ...rawCounts, terminalsPending: role === "owner" ? rawCounts.terminalsPending : 0 };
+  const counts = { ...rawCounts, terminalsPending: can(role, "terminals.manage") ? rawCounts.terminalsPending : 0 };
 
   return (
     <AdminShell counts={counts} storefrontUrl={process.env.STOREFRONT_URL || "http://localhost:3000"} operatorEmail={operatorEmail} role={role}>

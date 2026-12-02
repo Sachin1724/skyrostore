@@ -1,3 +1,4 @@
+import { normalizeRole, type Role } from "@/lib/permissions";
 import { cookies } from "next/headers";
 import { adminCall } from "@/lib/medusa-admin";
 
@@ -23,7 +24,7 @@ export async function getOperatorEmail(): Promise<string | null> {
  * "owner" can refund and change settings; "staff" can fulfil orders. This only decides what the
  * screens show: the backend refuses owner-only calls from staff on its own.
  */
-export async function getOperatorRole(): Promise<"owner" | "staff"> {
+export async function getOperatorRole(): Promise<Role> {
   const res = await adminCall("GET", "/admin/users/me?fields=id,metadata").catch(() => null);
-  return res?.data?.user?.metadata?.role === "staff" ? "staff" : "owner";
+  return normalizeRole(res?.data?.user?.metadata?.role);
 }
