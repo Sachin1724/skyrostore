@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { SplitText } from "@/components/motion/split-text";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { HttpTypes } from "@medusajs/types";
 import { ProductCard } from "@/components/product/product-card";
@@ -40,7 +41,7 @@ export function ProductRail({ title, href, products }: { title: string; href: st
   return (
     <section aria-label={title}>
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-[clamp(1.4rem,1.1rem+1vw,1.75rem)] font-semibold text-navy">{title}</h2>
+        <SplitText text={title} className="text-[clamp(1.4rem,1.1rem+1vw,1.75rem)] font-semibold text-navy" />
         <div className="flex items-center gap-3">
           <Link href={href} className="inline-flex items-center gap-1 text-[14px] font-medium text-brand hover:text-navy">
             See all <ArrowRight className="h-3.5 w-3.5" aria-hidden />

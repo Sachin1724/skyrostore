@@ -134,6 +134,14 @@
   }
 }
 
+/* Headline reveal (components/motion/split-text.tsx): words start below their clip only
+   while a script will play them; once played, GSAP's inline transform takes over. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-split]:not([data-played]) [data-w] {
+    transform: translateY(110%);
+  }
+}
+
 @layer base {
   .font-mono, .tabular-nums { font-variant-numeric: tabular-nums; }
   /* A grid with no column rule gets one column that may shrink below its content. Without this the

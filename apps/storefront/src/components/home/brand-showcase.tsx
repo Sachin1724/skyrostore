@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SplitText } from "@/components/motion/split-text";
 import { ArrowRight } from "lucide-react";
 import { BrandBar } from "./brand-bar";
 
@@ -21,9 +22,7 @@ export function BrandShowcase({ brands }: BrandShowcaseProps) {
   return (
     <section aria-labelledby="brand-showcase-heading" className="space-y-5">
       <div className="flex items-baseline justify-between">
-        <h2 id="brand-showcase-heading" className="text-[clamp(1.4rem,1.1rem+1vw,1.75rem)] font-extrabold tracking-[-0.02em] text-navy">
-          Shop by brand
-        </h2>
+        <SplitText id="brand-showcase-heading" text="Shop by brand" className="text-[clamp(1.4rem,1.1rem+1vw,1.75rem)] font-extrabold tracking-[-0.02em] text-navy" />
         <Link href="/brands" className="inline-flex items-center gap-1 text-[14px] font-semibold text-brand transition-colors hover:text-navy">
           All {brands.length} brands
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />
