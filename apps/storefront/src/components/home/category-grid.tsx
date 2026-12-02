@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SplitText } from "@/components/motion/split-text";
 import Image from "next/image";
 import type { CategoryNode } from "@/lib/data/catalog";
 import { categoryHref } from "@/lib/category-art";
@@ -21,9 +22,7 @@ export function CategoryGrid({ categories }: { categories: CategoryItem[] }) {
   return (
     <section aria-labelledby="shop-category-heading">
       <div className="flex items-baseline justify-between">
-        <h2 id="shop-category-heading" className="text-[clamp(1.4rem,1.1rem+1vw,1.75rem)] font-extrabold tracking-[-0.02em] text-navy">
-          Shop by category
-        </h2>
+        <SplitText id="shop-category-heading" text="Shop by category" className="text-[clamp(1.4rem,1.1rem+1vw,1.75rem)] font-extrabold tracking-[-0.02em] text-navy" />
         <Link href="/parts" className="text-[14px] font-semibold text-brand hover:text-navy">
           See all parts
         </Link>

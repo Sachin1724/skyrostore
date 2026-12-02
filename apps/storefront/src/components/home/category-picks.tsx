@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SplitText } from "@/components/motion/split-text";
 import Image from "next/image";
 import type { HttpTypes } from "@medusajs/types";
 import type { CategoryNode } from "@/lib/data/catalog";
@@ -16,9 +17,7 @@ export function CategoryPicks({ picks }: { picks: Pick[] }) {
   if (picks.length === 0) return null;
   return (
     <section aria-labelledby="picks-heading">
-      <h2 id="picks-heading" className="text-[clamp(1.4rem,1.1rem+1vw,1.75rem)] font-semibold text-navy">
-        Picks by category
-      </h2>
+      <SplitText id="picks-heading" text="Picks by category" className="text-[clamp(1.4rem,1.1rem+1vw,1.75rem)] font-semibold text-navy" />
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {picks.map(({ node, items }) => {
           const shown = items.slice(0, 4);

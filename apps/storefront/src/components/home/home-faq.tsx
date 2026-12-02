@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SplitText } from "@/components/motion/split-text";
 
 interface FAQItem {
   q: string;
@@ -19,9 +20,7 @@ export function HomeFaq({ faq }: HomeFaqProps) {
   return (
     <section aria-labelledby="home-faq-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="home-faq-heading" className="text-[clamp(1.4rem,1.1rem+1vw,1.75rem)] font-semibold text-navy">
-          Common questions
-        </h2>
+        <SplitText id="home-faq-heading" text="Common questions" className="text-[clamp(1.4rem,1.1rem+1vw,1.75rem)] font-semibold text-navy" />
         <Link href="/support" className="text-[14px] font-medium text-brand hover:text-navy">
           All questions and support
         </Link>

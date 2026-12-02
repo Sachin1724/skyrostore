@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { HeroSlide } from "@/lib/data/site-content";
+import { SplitText } from "@/components/motion/split-text";
 
 /** The banner. CSS scroll-snap does the sliding; autoplay stops on hover, focus and reduced motion. */
 export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
@@ -62,7 +63,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                 />
                 <div className="relative flex min-h-[260px] max-w-[680px] flex-col items-start justify-center gap-4 p-6 md:min-h-[380px] md:p-14">
                   {s.title ? (
-                    <h1 className="text-[clamp(2rem,1rem+3.4vw,3.75rem)] font-semibold leading-[1] tracking-[-0.035em] text-white">{s.title}</h1>
+                    <SplitText as="h1" trigger="load" text={s.title} className="text-[clamp(2rem,1rem+3.4vw,3.75rem)] font-semibold leading-[1] tracking-[-0.035em] text-white" />
                   ) : null}
                   {s.text ? <p className="max-w-[46ch] text-[16px] leading-relaxed text-on-dark md:text-[20px]">{s.text}</p> : null}
                   {s.cta && s.href ? (
