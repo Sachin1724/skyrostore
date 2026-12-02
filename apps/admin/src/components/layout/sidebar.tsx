@@ -22,11 +22,12 @@ import {
   Undo2,
   Percent,
   Mail,
+  Monitor,
   X,
 } from "lucide-react";
 
 type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; countKey?: keyof NavCounts; ownerOnly?: boolean };
-export type NavCounts = { ordersAwaiting: number; bulkSubmitted: number; moderationPending: number; returnsPending: number };
+export type NavCounts = { ordersAwaiting: number; bulkSubmitted: number; moderationPending: number; returnsPending: number; terminalsPending: number };
 
 const GROUPS: { label: string; items: NavItem[] }[] = [
   {
@@ -65,6 +66,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     label: "System",
     items: [
       { href: "/payments", label: "Payments", icon: CreditCard },
+      { href: "/terminals", label: "Billing terminals", icon: Monitor, countKey: "terminalsPending", ownerOnly: true },
       { href: "/settings", label: "Settings", icon: Settings, ownerOnly: true },
     ],
   },
