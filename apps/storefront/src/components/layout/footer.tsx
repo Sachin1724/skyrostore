@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieSettingsLink } from "@/components/analytics/ad-scripts";
 import { SkyroLogo } from "@/components/brand/logo";
 import { getSiteSettings } from "@/lib/data/site-settings";
 
@@ -106,6 +107,7 @@ export async function Footer() {
             {POLICIES.map((p) => (
               <Link key={p.href} href={p.href} className="hover:text-white">{p.label}</Link>
             ))}
+            <CookieSettingsLink />
           </p>
           <p>Payments by UPI, cards and netbanking, secured by Razorpay</p>
         </div>
