@@ -15,6 +15,10 @@ type CreateBody = {
   thumbnail?: string;
   price?: number;
   status?: "draft" | "published";
+  hsn?: string;
+  gst_rate?: number;
+  unit?: string;
+  brand?: string;
 };
 
 function slugify(value: string): string {
@@ -60,6 +64,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // 4 to 8 digits, as on a GST invoice; blank is allowed (it can be added later) but a wrong one is not
+    if (body.hsn?.trim() && !/^[0-9]{4,8}$/.test(body.hsn.trim())) {
+      return NextResponse.json({ error: "HSN code must be 4 to 8 digits." }, { status: 400 });
+    }
+    if (body.gst_rate !== undefined && ![0, 0.25, 3, 5, 12, 18, 28].includes(Number(body.gst_rate))) {
+      return NextResponse.json({ error: "GST rate must be 0, 0.25, 3, 5, 12, 18 or 28." }, { status: 400 });
+    }
+
     const handle = slugify(body.handle || title);
 
     // Currency comes from the configured region; sales channel from the default.
@@ -101,7 +113,15 @@ export async function POST(request: NextRequest) {
           ],
         },
       ],
-      metadata: body.component_type ? { component_type: body.component_type, sku } : { sku },
+      // HSN, GST rate, unit and brand sit in metadata; Skyro Biller's catalogue sync reads them from here
+      metadata: {
+        sku,
+        ...(body.component_type ? { component_type: body.component_type } : {}),
+        ...(body.hsn?.trim() ? { hsn: body.hsn.trim() } : {}),
+        ...(Number.isFinite(Number(body.gst_rate)) && body.gst_rate !== undefined ? { gst_rate: Number(body.gst_rate) } : {}),
+        ...(body.unit?.trim() ? { unit: body.unit.trim().toUpperCase() } : {}),
+        ...(body.brand?.trim() ? { brand: body.brand.trim() } : {}),
+      },
     };
 
     if (body.thumbnail) {

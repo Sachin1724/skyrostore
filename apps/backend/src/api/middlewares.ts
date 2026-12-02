@@ -49,6 +49,7 @@ export default defineMiddlewares({
     { matcher: "/admin/stores/*", method: ["POST", "DELETE"], middlewares: [requirePermission("settings.manage")] },
     { matcher: "/admin/promotions*", method: ["POST", "DELETE"], middlewares: [requirePermission("promotions.manage")] },
     // Catalogue money: deleting a product and changing a variant's price are owner-only.
+    { matcher: "/admin/products*", method: ["POST"], middlewares: [requirePermission("products.write")] },
     { matcher: "/admin/products/:id", method: ["DELETE"], middlewares: [requirePermission("products.delete")] },
     { matcher: "/admin/products/:id/variants/*", method: ["POST", "DELETE"], middlewares: [requirePermission("products.price")] },
     { matcher: "/admin/users*", method: ["POST", "DELETE"], middlewares: [requirePermission("team.manage")] },
