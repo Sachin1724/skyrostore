@@ -66,6 +66,14 @@ export default async function OrdersPage({
         <p className="text-sm text-gray-500">{count} {state || q ? "matching" : "total"}</p>
       </div>
 
+      <form action="/api/orders/export" method="get" className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        <label htmlFor="export-month" className="text-gray-600">GST sales register (paid orders)</label>
+        <input id="export-month" type="month" name="month" required className="rounded border border-gray-300 px-2 py-1" />
+        <button type="submit" className="rounded border border-gray-300 px-2.5 py-1 font-medium text-gray-700 hover:bg-gray-50">
+          Download CSV
+        </button>
+      </form>
+
       <div className="mt-4 flex flex-wrap gap-2">
         <Link
           href="/orders"

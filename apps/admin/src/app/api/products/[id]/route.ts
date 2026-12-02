@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { storefrontChannelId } from "@/lib/medusa-admin";
+import { adminCall, respond, storefrontChannelId } from "@/lib/medusa-admin";
 import { serializeMetadataWithSpecs, ProductTechnicalSpecifications } from "@/lib/technical-specs";
 import { parseListing } from "@/lib/listing";
 
@@ -200,4 +200,10 @@ export async function POST(
     const errorMsg = err instanceof Error ? err.message : String(err);
     return NextResponse.json({ error: errorMsg }, { status: 500 });
   }
+}
+
+/** Permanently deletes a product. The backend allows owners only. */
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return respond(await adminCall("DELETE", `/admin/products/${id}`));
 }
