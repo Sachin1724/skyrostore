@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 
 import { ProductImages } from "./product-images";
+import { VariantPricing } from "./variant-pricing";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { ProductClassification } from "./product-classification";
 import { ProductListingDetails } from "./product-listing-details";
 
@@ -214,6 +216,23 @@ export function ProductEditorClient({ initialProduct, categories, brands, storef
   };
 
   const variants = (initialProduct.variants as Record<string, unknown>[]) || [];
+  const confirm = useConfirm();
+
+  async function handleDelete() {
+    const ok = await confirm({
+      title: `Delete "${title}"?`,
+      description: "The product and its variants are removed for good. Past orders keep their own copy of the item.",
+      confirmLabel: "Delete",
+    });
+    if (!ok) return;
+    const res = await fetch(`/api/products/${initialProduct.id}`, { method: "DELETE" });
+    if (res.ok) {
+      window.location.href = "/products";
+      return;
+    }
+    const data = await res.json().catch(() => ({}));
+    setErrorMessage(data.error || "Could not delete the product");
+  }
 
   return (
     <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
@@ -620,29 +639,13 @@ export function ProductEditorClient({ initialProduct, categories, brands, storef
             </span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-gray-200 text-gray-500 uppercase tracking-wider font-medium">
-                <tr>
-                  <th className="pb-2">Variant Title</th>
-                  <th className="pb-2">SKU</th>
-                  <th className="pb-2">Inventory</th>
-                  <th className="pb-2">Managed By</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {variants.map((v) => (
-                  <tr key={v.id as string}>
-                    <td className="py-2.5 font-medium text-gray-900">{v.title as string}</td>
-                    <td className="py-2.5 font-mono text-gray-600">{v.sku as string || "-"}</td>
-                    <td className="py-2.5 text-gray-600">
-                      {v.manage_inventory ? "Tracked" : "Unmanaged"}
-                    </td>
-                    <td className="py-2.5 text-gray-500">Medusa Inventory Module</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <VariantPricing productId={initialProduct.id as string} variants={variants as never} />
+
+          <div className="border-t border-gray-200 pt-4">
+            <button type="button" onClick={handleDelete} className="rounded-md border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">
+              Delete product
+            </button>
+            <p className="mt-1 text-xs text-gray-500">Permanent. Owners only. Unpublish instead if you may sell it again.</p>
           </div>
         </div>
       )}

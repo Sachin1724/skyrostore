@@ -1,5 +1,6 @@
 "use client";
 
+import type { Role } from "@/lib/permissions";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Toaster } from "sonner";
@@ -17,7 +18,7 @@ export function AdminShell({
   counts: NavCounts;
   storefrontUrl: string;
   operatorEmail: string | null;
-  role: "owner" | "staff";
+  role: Role;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);

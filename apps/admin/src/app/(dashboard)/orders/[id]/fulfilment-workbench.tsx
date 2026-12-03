@@ -321,6 +321,19 @@ export function FulfilmentWorkbench({
             </div>
           </Section>
 
+          <Section title="Documents">
+            <div className="flex flex-wrap gap-3">
+              <a href={`/print/${orderId}?doc=packing`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded border border-gray-300 px-3 py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50">
+                <Printer className="h-4 w-4" />
+                Packing slip
+              </a>
+              <a href={`/print/${orderId}?doc=invoice`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded border border-gray-300 px-3 py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50">
+                <Printer className="h-4 w-4" />
+                GST invoice
+              </a>
+            </div>
+          </Section>
+
           <Section title="Courier booking & label">
             {booked ? (
               <div className="flex flex-wrap items-center gap-3 text-sm">

@@ -73,7 +73,7 @@ export async function getCatalogOptions(token: string) {
 }
 
 export async function getProduct(token: string, id: string) {
-  return adminFetch(`/admin/products/${id}?fields=%2Bcategories.id,%2Bcollection_id,%2Bimages.url`, {
+  return adminFetch(`/admin/products/${id}?fields=%2Bcategories.id,%2Bcollection_id,%2Bimages.url,%2Bvariants.prices.id,%2Bvariants.prices.amount,%2Bvariants.prices.currency_code`, {
     headers: authHeaders(token),
   });
 }

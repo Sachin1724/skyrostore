@@ -112,3 +112,17 @@ export function orderShippedEmail(order: {
     html: `<p>Your order <strong>#${esc(order.display_id)}</strong> is on its way via ${esc(order.courier)}.</p><p>Tracking: ${trackLine}</p>`,
   };
 }
+
+export function orderDeliveredEmail(order: { display_id: number | string }): { subject: string; html: string } {
+  return {
+    subject: `Order #${order.display_id} delivered`,
+    html: `<p>Your order <strong>#${esc(order.display_id)}</strong> has been delivered.</p><p>If anything is damaged or not as described, request a return from your account within the return window.</p>`,
+  };
+}
+
+export function refundIssuedEmail(order: { display_id: number | string; currency_code: string }, amount: number): { subject: string; html: string } {
+  return {
+    subject: `Refund issued for order #${order.display_id}`,
+    html: `<p>We refunded <strong>${esc(money(amount, order.currency_code))}</strong> for order <strong>#${esc(order.display_id)}</strong> to your original payment method.</p><p>Banks usually take 5 to 7 business days to show it. Contact support if it has not arrived by then.</p>`,
+  };
+}
